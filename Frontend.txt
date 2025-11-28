@@ -1,0 +1,231 @@
+#include "Frontend.h"
+#include <SFML/Audio.hpp>
+sf::Color color1(252, 255, 252);
+sf::Color color2(35, 87, 137);
+sf::Color color2_1(22, 58, 112);
+sf::Color color3(193, 41, 46);
+sf::Color color3_1(193, 41, 46);
+
+
+//bool dfa(int a, int b) {
+//    for (int i = 0; i < a; ++i) {
+//        if (i == 5) {
+//            throw exception("Oshibka");
+//        }
+//    }
+//}
+//
+//void ValidateINput() {
+//    try {
+//
+//        dfa(10, -6);
+//
+//    }
+//    catch (std::exception& e) {
+//        cout << e.what();
+//    }
+//}
+
+List2 L;
+wstring Input;
+const int LENGTH = 1200, HEIGHT = 800;
+void Frontend::Main_func() {
+    sf::RenderWindow Extra_window(sf::VideoMode(600, 400), L"Всякое", sf::Style::Default);
+    sf::RenderWindow window(sf::VideoMode(LENGTH, HEIGHT), L"МногоЧленчики", sf::Style::Default);
+    Extra_window.setPosition(sf::Vector2i(1300, 500));
+    window.setPosition(sf::Vector2i(100, 100));     
+    //Extra_window.close();
+    Extra_window.setVerticalSyncEnabled(true);
+    window.setVerticalSyncEnabled(true);
+    sf::Music Ya_ruski;
+    Ya_ruski.openFromFile("Ya_ruski.mp3");
+    //Ya_ruski.play();
+    
+    Test(L);
+    Test(L);
+    Test(L);
+    Input = L"> ";
+    while (window.isOpen()) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                window.close();
+        
+            if (event.key.code == sf::Keyboard::Enter && event.type == sf::Event::KeyPressed) {
+                Polynomial* Pol = new Polynomial();
+                wstring New_pol = Input;
+                New_pol.erase(0, 1);
+                New_pol.erase(0, 1);
+                try {
+                    Pol->Create(New_pol);
+                }
+                catch (std::exception& e) {
+                    cout << e.what();
+                }
+                L.push(Pol);
+                Input = L"> ";
+            } else if (event.key.code == sf::Keyboard::Backspace && event.type == sf::Event::KeyPressed) {
+                if (Input.size() > 2) {
+                    if (Input[Input.size() - 1] == '\n') {
+                        Input.pop_back();
+                    }
+                    Input.pop_back();
+                }
+            }
+            else if (event.type == sf::Event::TextEntered && event.text.unicode != sf::Keyboard::Backspace) {
+                if (event.text.unicode != '\b' && event.text.unicode != '\r')
+                    Input += event.text.unicode;
+                if (Input.size() % ((LENGTH - 200) / 10) == 0) {
+                    Input.push_back('\n');
+                }
+            }
+        
+        }
+        while (Extra_window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                Extra_window.close();
+        }
+        window.clear(color1);
+        render_text(window);
+        render(window);
+        window.display();
+    }
+
+}
+
+void Frontend::render(sf::RenderWindow& window) {
+    sf::RectangleShape Lines;
+    sf::RectangleShape Extra_lines;
+    Lines.setFillColor(color2);
+    Lines.setSize(sf::Vector2f(1200, 50));
+    Lines.setPosition(sf::Vector2f({ 0, 0 }));
+    Extra_lines.setSize(sf::Vector2f(800, 5));
+    Extra_lines.setPosition(sf::Vector2f(50, 45));
+    Extra_lines.setFillColor(color2_1);
+    window.draw(Lines);
+    window.draw(Extra_lines);
+   //
+    Lines.setSize(sf::Vector2f(1200, 50));
+    Lines.setPosition(sf::Vector2f(0, 650));
+    Extra_lines.setPosition(sf::Vector2f(50, 650));
+    window.draw(Lines);
+    window.draw(Extra_lines);
+   // 
+    Lines.setSize(sf::Vector2f(1200, 20));
+    Lines.setPosition(sf::Vector2f(0, 780));
+    Extra_lines.setPosition(sf::Vector2f(50, 780));
+    window.draw(Lines);
+    window.draw(Extra_lines);
+   // 
+    Extra_lines.setPosition(sf::Vector2f(50, 695));
+    window.draw(Extra_lines);
+
+    
+    Lines.setSize(sf::Vector2f(50, 800));
+    Lines.setPosition(sf::Vector2f({ 0, 0 }));
+    Extra_lines.setSize(sf::Vector2f(5, 610));
+    Extra_lines.setPosition(sf::Vector2f(45, 45));
+    window.draw(Lines);
+    window.draw(Extra_lines);
+    Extra_lines.setSize(sf::Vector2f(5, 90));
+    Extra_lines.setPosition(sf::Vector2f(45, 695));
+    window.draw(Extra_lines);
+   // 
+    Lines.setSize(sf::Vector2f(20, 650));
+    Lines.setPosition(sf::Vector2f(800, 0));
+    window.draw(Lines);
+   // 
+    Lines.setSize(sf::Vector2f(25, 850));
+    Lines.setPosition(sf::Vector2f(1175, 0));
+    window.draw(Lines);
+
+
+
+    sf::RectangleShape Lines_red;
+    Lines_red.setFillColor(color3);
+    Lines_red.setSize(sf::Vector2f(400, 50));
+    Lines_red.setPosition(sf::Vector2f({ 800, 0 }));
+    window.draw(Lines_red);
+    Lines_red.setPosition(sf::Vector2f(800, 650));
+    window.draw(Lines_red);
+    Lines_red.setSize(sf::Vector2f(400, 20));
+    Lines_red.setPosition(sf::Vector2f( 800, 780 ));
+    window.draw(Lines_red);
+
+    Lines_red.setSize(sf::Vector2f(20, 650));
+    Lines_red.setPosition(sf::Vector2f( 800, 0 ));
+    window.draw(Lines_red);
+    Lines_red.setSize(sf::Vector2f(25, 800));
+    Lines_red.setPosition(sf::Vector2f( 1175, 0));
+    window.draw(Lines_red);
+
+    // 600 на 375
+    sf::Texture Shaman_texture;
+    Shaman_texture.loadFromFile("Shamanchiki.png");
+    sf::Sprite Shaman;
+    Shaman.setTexture(Shaman_texture);
+    Shaman.setPosition(sf::Vector2f(820, 50));
+    window.draw(Shaman);
+}
+
+void Frontend::render_text(sf::RenderWindow& window) {
+    sf::Font fnt;
+    Init(fnt);
+    sf::Text INPUT;
+    INPUT.setCharacterSize(20);
+    INPUT.setFont(fnt);
+    INPUT.setString(Input);
+    INPUT.setPosition(sf::Vector2f(50, 700));
+    INPUT.setFillColor(color3);
+    window.draw(INPUT);
+
+
+
+    sf::Text Output;
+    Output.setCharacterSize(20);
+    Output.setFont(fnt);
+    Output.setFillColor(color3);
+    vector<wstring> S;
+    S = L.List_out();
+    long double x = 50, y = 50;
+    for (int i = 0; i < S.size(); i++) {
+        wstring out = to_wstring(i);
+        out += L" |";
+        out += S[i];
+        Output.setString(out);
+        Output.setPosition(sf::Vector2f(x, y + 25 * i));
+        window.draw(Output);
+    }
+}
+
+void Frontend::Init(sf::Font& font) {
+    if (!font.loadFromFile("Share Tech Mono Cyrillic/ShareTechMono.otf")) {
+        exit(0);
+    }
+}
+
+
+
+void Frontend::Test(List2& L) {
+    Polynomial* P = new Polynomial();
+    Monomial* M = new Monomial();
+    vector<int> Pow(26, 0);
+    Pow[1] = 2;
+    Pow[13] = 25;
+    M->Powers = Pow;
+    M->coef = 25.12335;
+    P->push(M);
+    Monomial* M2 = new Monomial();
+    M2->coef = 13;
+    M2->Powers = Pow;
+    P->push(M2);
+    L.push(P);
+
+    Pow[1] + 12;
+    Polynomial* P2 = new Polynomial();
+    Monomial* M3 = new Monomial();
+    M3->coef = 2.2;
+    M3->Powers = Pow;
+    P2->push(M3);
+    L.push(P2);
+}
